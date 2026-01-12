@@ -1,0 +1,94 @@
+import { useNavigate } from 'react-router-dom';
+import { Eye, Edit, UserCheck, UserX, Star, ShieldCheck } from 'lucide-react';
+import { Table, Column } from '../ui/Table';
+import { Badge } from '../ui/Badge';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/Avatar';
+
+import { Worker } from '../../lib/types';
+import { formatCurrency } from '../../lib/utils';
+
+interface WorkerTableProps {
+  data: Worker[];
+}
+
+export function WorkerTable({ data }: WorkerTableProps) {
+  const navigate = useNavigate();
+
+  const columns: Column<Worker>[] = [
+    {
+      key: 'name',
+      header: 'Worker Profile',
+      render: (row) => (
+        <div className="flex items-center gap-4">
+          <div className="relative group cursor-pointer">
+            <Avatar className="h-11 w-11 rounded-xl border-2 border-white shadow-sm group-hover:shadow-md transition-all">
+              <AvatarImage src={row.avatar} />
+              <AvatarFallback className="bg-blue-50 text-[#1D4F6D] font-black">{row.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white shadow-sm ${row.status === 'active' ? 'bg-green-500' : 'bg-gray-400'
+              }`} />
+          </div>
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <p className="font-bold text-gray-900 leading-tight hover:text-[#1D4F6D] transition-colors">{row.name}</p>
+              {row.hourlyRate > 40 && <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />}
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-tight">
+              <ShieldCheck className="h-3 w-3 text-[#1D4F6D]" />
+              {row.role}
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'assignedProject',
+      header: 'Current Assignment',
+      render: (row) => row.assignedProject ? (
+        <div className="flex flex-col">
+          <Badge variant="secondary" className="bg-blue-50/50 text-[#1D4F6D] border border-blue-100/50 font-bold w-fit">
+            {row.assignedProject}
+          </Badge>
+          <span className="text-[10px] text-gray-400 mt-1 font-medium px-2">Site B-12</span>
+        </div>
+      ) : (
+        <span className="text-gray-400 text-sm font-medium italic">Unassigned</span>
+      )
+    },
+    {
+      key: 'status',
+      header: 'Operational Status',
+      render: (row) => {
+        const variants: Record<string, any> = {
+          active: 'success',
+          inactive: 'secondary'
+        };
+        return (
+          <Badge variant={variants[row.status] || 'default'} className="font-black text-[10px] uppercase tracking-widest px-2.5 py-0.5">
+            {row.status}
+          </Badge>
+        );
+      }
+    },
+    {
+      key: 'hourlyRate',
+      header: 'Billing Rate',
+      render: (row) => (
+        <div className="flex flex-col">
+          <span className="font-black text-gray-900">{formatCurrency(row.hourlyRate)}</span>
+          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">Per Hour</span>
+        </div>
+      )
+    },
+
+  ];
+
+  return (
+    <Table
+      columns={columns}
+      data={data}
+      onRowClick={(row) => navigate(`/workforce/${row.id}`)}
+      className="border-none"
+    />
+  );
+}
