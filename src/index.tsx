@@ -1,14 +1,16 @@
 import './index.css';
-import React from "react";
-import { render } from "react-dom";
-import { App } from "./App";
-import { ErrorBoundary } from "./components/ui/ErrorBoundary";
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { App } from './app/App';
 
-render(
+const rootElement = document.getElementById('root');
+
+if (!rootElement) {
+    throw new Error('Failed to find the root element');
+}
+
+ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-        <ErrorBoundary>
-            <App />
-        </ErrorBoundary>
-    </React.StrictMode>,
-    document.getElementById("root")
+        <App />
+    </React.StrictMode>
 );
