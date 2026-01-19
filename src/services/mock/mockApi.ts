@@ -1,7 +1,7 @@
 /**
  * Mock API Service
  * 
- * Simulates real backend API responses with mock data.
+ * Simulates real backend API respnonsense with mock data.
  * Backend developers can replace this with real API calls.
  * 
  * IMPORTANT: This service matches the interface that real API will use.

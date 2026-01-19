@@ -7,7 +7,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/Avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/Card';
-import { ProjectTable } from '@/features/projects/components';
+import { ProjectTable, CreateProjectModal } from '@/features/projects/components';
 import {
   CompanyContacts,
   CompanyPerformance,
@@ -40,6 +40,7 @@ export function CompanyDetailPage() {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
   const company = companies.find(c => c.id === id);
   const companyProjects = mockProjects.filter(p => p.companyId === id);
@@ -289,7 +290,10 @@ export function CompanyDetailPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-900">Assigned Projects</h2>
-              <Badge variant="secondary" className="px-3 py-1 font-bold">{companyProjects.length} Projects</Badge>
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="px-3 py-1 font-bold">{companyProjects.length} Projects</Badge>
+                <Button onClick={() => setIsCreateProjectModalOpen(true)} className="bg-[#1D4F6D] hover:bg-[#163a50] text-white">Create Project</Button>
+              </div>
             </div>
             <ProjectTable data={companyProjects} />
           </div>
@@ -301,6 +305,16 @@ export function CompanyDetailPage() {
       </div>
 
       {/* Modals */}
+      <CreateProjectModal
+        isOpen={isCreateProjectModalOpen}
+        onClose={() => setIsCreateProjectModalOpen(false)}
+        onCreateProject={async (project) => {
+          console.log('Creating project', project);
+          setIsCreateProjectModalOpen(false);
+        }}
+        preselectedCompanyId={company.id}
+        preselectedCompanyName={company.name}
+      />
       <ContactCompanyModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}

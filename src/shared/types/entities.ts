@@ -54,6 +54,8 @@ export interface Company {
     name: string;
     email: string;
     phone: string;
+    emails?: string[];
+    phones?: string[];
   };
   address: string;
   publicLink?: {
@@ -71,6 +73,10 @@ export interface Project {
   companyId: string;
   companyName: string;
   type: 'apartment_building' | 'house';
+  projectConfig?: {
+    houseType?: 'whole_house' | 'sections';
+    sections?: string[];
+  };
   description: string;
   status: 'planning' | 'completed' | 'active' | 'delayed';
   startDate: string;
@@ -83,6 +89,7 @@ export interface Project {
     createdAt: string;
   };
   floors: Floor[];
+  tasks?: Task[]; // For "Whole House" tasks
   geofence?: Geofence;
   progress: number;
   team?: {
@@ -96,8 +103,10 @@ export interface Floor {
   id: string;
   projectId: string;
   number: number;
-  name: string;
+  name: string; // "Floor 1" or "Basement"
+  type?: 'floor' | 'section';
   rooms: Room[];
+  tasks?: Task[]; // Tasks assignable to the floor/section
 }
 
 export interface Room {
@@ -105,6 +114,7 @@ export interface Room {
   floorId: string;
   number: string;
   name: string;
+  type?: string;
   roomGroup?: string;
   status: 'pending' | 'active' | 'completed';
   assignedWorkers: string[];
@@ -123,6 +133,9 @@ export interface Task {
   approved: boolean;
   completedAt?: string;
   photos: Photo[];
+  priority?: 'low' | 'medium' | 'high';
+  startDate?: string;
+  dueDate?: string;
 }
 
 export interface Photo {

@@ -12,7 +12,7 @@ export function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] font-sans relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F9FAFB] font-sans relative">
       {/* Mobile Overlay */}
       {isSidebarOpen && (
         <div

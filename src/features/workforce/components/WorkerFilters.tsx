@@ -1,4 +1,4 @@
-import { Search, Filter, X, Briefcase, UserCheck, Building } from 'lucide-react';
+import { Search, X, Briefcase, UserCheck, Building } from 'lucide-react';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { Select } from '@/shared/components/ui/Select';
@@ -81,14 +81,6 @@ export function WorkerFilters({
       </div>
 
       <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-4">
-        <Button
-          variant="outline"
-          className="h-11 px-5 border-gray-200 text-gray-600 hover:text-gray-900 rounded-xl gap-2 font-bold whitespace-nowrap"
-          onClick={() => console.log('Advanced Filters')}
-        >
-          <Filter className="h-4 w-4" />
-          More
-        </Button>
         {(searchQuery || roleFilter !== 'all' || statusFilter !== 'all' || projectFilter !== 'all') && (
           <Button
             variant="ghost"

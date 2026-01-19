@@ -22,7 +22,7 @@ interface EnvironmentConfig {
 }
 
 function getEnvVar(key: string, defaultValue?: string): string {
-    const value = import.meta.env[key];
+    const value = (import.meta.env as Record<string, string | undefined>)[key];
     if (value === undefined && defaultValue === undefined) {
         console.warn(`Environment variable ${key} is not defined`);
         return '';
@@ -31,7 +31,7 @@ function getEnvVar(key: string, defaultValue?: string): string {
 }
 
 function getBoolEnvVar(key: string, defaultValue: boolean = false): boolean {
-    const value = import.meta.env[key];
+    const value = (import.meta.env as Record<string, string | undefined>)[key];
     if (value === undefined) return defaultValue;
     return value === 'true' || value === '1';
 }

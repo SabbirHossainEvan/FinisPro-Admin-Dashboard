@@ -11,8 +11,10 @@ import { Select } from '@/shared/components/ui/Select';
 import { mockManagers } from '@/services/mock/mockData';
 import { Manager } from '@/shared/types';
 import { getStatusColor } from '@/shared/utils';
+import { AddManagerModal } from '../components/AddManagerModal';
 
 export function ManagersPage() {
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [managers] = useState<Manager[]>(mockManagers);
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -32,7 +34,7 @@ export function ManagersPage() {
                 description="Manage managers and their assignments"
                 icon={Briefcase}
             >
-                <Button>
+                <Button onClick={() => setIsAddModalOpen(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Manager
                 </Button>
@@ -86,6 +88,11 @@ export function ManagersPage() {
             <Card>
                 <ManagerTable data={filteredManagers} />
             </Card>
+
+            <AddManagerModal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+            />
         </div>
     );
 }

@@ -13,10 +13,20 @@ import { PayrollRecord } from '@/shared/types';
 export function PayrollPage() {
     const [config] = useState(mockPayrollConfig);
     const [records] = useState(mockPayrollRecords);
+    const [calculationMethod, setCalculationMethod] = useState<'hourly' | 'task_based'>('hourly');
 
-    const totalGrossPay = records.reduce((sum, r) => sum + r.grossPay, 0);
-    const totalNetPay = records.reduce((sum, r) => sum + r.netPay, 0);
-    const totalEmployerCost = records.reduce((sum, r) =>
+    // Mock task-based earnings (in real app, fetch from approved tasks)
+    const taskBasedEarnings = records.map(r => ({
+        ...r,
+        grossPay: r.id === '1' ? 1200 : r.id === '2' ? 850 : 2500, // Example values based on 'completed tasks'
+        netPay: (r.id === '1' ? 1200 : r.id === '2' ? 850 : 2500) * 0.85 // Approx net
+    }));
+
+    const activeRecords = calculationMethod === 'hourly' ? records : taskBasedEarnings;
+
+    const totalGrossPay = activeRecords.reduce((sum, r) => sum + r.grossPay, 0);
+    const totalNetPay = activeRecords.reduce((sum, r) => sum + r.netPay, 0);
+    const totalEmployerCost = activeRecords.reduce((sum, r) =>
         sum + r.grossPay + r.employerContributions.cppEmployer +
         r.employerContributions.eiEmployer + r.employerContributions.wsibEmployer, 0
     );
@@ -29,6 +39,20 @@ export function PayrollPage() {
                 description="Manage payroll, deductions, and Canadian tax calculations"
                 icon={DollarSign}
             >
+                <div className="flex items-center bg-gray-100 p-1 rounded-lg mr-4 border border-gray-200">
+                    <button
+                        onClick={() => setCalculationMethod('hourly')}
+                        className={`px-3 py-1.5 text-sm font-semibold rounded-md transition-all ${calculationMethod === 'hourly' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                    >
+                        Hourly
+                    </button>
+                    <button
+                        onClick={() => setCalculationMethod('task_based')}
+                        className={`px-3 py-1.5 text-sm font-semibold rounded-md transition-all ${calculationMethod === 'task_based' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                    >
+                        Task-Based
+                    </button>
+                </div>
                 <Link to="/payroll/configuration">
                     <Button variant="outline">
                         <Settings className="w-4 h-4 mr-2" />
@@ -175,11 +199,16 @@ export function PayrollPage() {
             <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold">Recent Payroll Records</h3>
-                    <Link to="/payroll/reports">
-                        <Button variant="outline" size="sm">View All</Button>
-                    </Link>
+                    <div className="flex gap-2">
+                        <Badge variant="outline" className="text-indigo-600 border-indigo-200">
+                            Mode: {calculationMethod === 'hourly' ? 'Hourly Rate' : 'Task Value'}
+                        </Badge>
+                        <Link to="/payroll/reports">
+                            <Button variant="outline" size="sm">View All</Button>
+                        </Link>
+                    </div>
                 </div>
-                <PayrollTable data={records} />
+                <PayrollTable data={activeRecords} />
             </Card>
         </div>
     );

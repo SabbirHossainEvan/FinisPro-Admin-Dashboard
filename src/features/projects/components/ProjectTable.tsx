@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Home, Layout } from 'lucide-react';
 import { Table, Column } from '@/shared/components/ui/Table';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Progress } from '@/shared/components/ui/Progress';
@@ -48,6 +48,32 @@ export function ProjectTable({
       </div>
     )
   }, {
+    key: 'type',
+    header: 'Type',
+    render: (project) => (
+      <div className="flex items-center gap-2">
+        {project.type === 'house' ? <Home className="h-4 w-4 text-purple-600" /> : <Layout className="h-4 w-4 text-blue-600" />}
+        <span className="text-sm font-medium text-gray-700 capitalize">{project.type === 'house' ? 'House' : 'Apartment'}</span>
+      </div>
+    )
+  }, {
+    key: 'structure',
+    header: 'Structure',
+    render: (project) => {
+      let summary = '';
+      if (project.type === 'apartment_building') {
+        const unitCount = project.floors.reduce((acc, f) => acc + f.rooms.length, 0);
+        summary = `${project.floors.length} Floors • ${unitCount} Units`;
+      } else if (project.type === 'house') {
+        if (project.projectConfig?.houseType === 'sections') {
+          summary = `${project.projectConfig.sections?.length || 0} Sections`;
+        } else {
+          summary = 'Whole House';
+        }
+      }
+      return <span className="text-sm text-gray-600 font-medium">{summary}</span>;
+    }
+  }, {
     key: 'status',
     header: 'Status',
     render: (project) => <Badge variant={getStatusColor(project.status)} className="capitalize">{project.status.replace('_', ' ')}</Badge>
@@ -55,7 +81,7 @@ export function ProjectTable({
     key: 'progress',
     header: 'Progress',
     render: (project) => (
-      <div className="w-32 space-y-1">
+      <div className="w-24 space-y-1">
         <div className="flex justify-between text-xs">
           <span className="text-gray-500">{project.progress}%</span>
         </div>

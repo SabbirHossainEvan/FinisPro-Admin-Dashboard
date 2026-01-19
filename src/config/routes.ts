@@ -17,6 +17,7 @@ export const ROUTES = {
     ADMINS: '/admins',
     ADMIN_DETAIL: '/admins/:id',
     MANAGERS: '/managers',
+    MANAGER_DETAIL: '/managers/:id',
 
     // Projects
     PROJECTS: '/projects',
@@ -57,6 +58,12 @@ export const ROUTES = {
 
     // Settings
     SETTINGS: '/settings',
+
+    // Library
+    TASK_LIBRARY: '/task-library',
+
+    // Approvals
+    APPROVALS: '/approvals',
 } as const;
 
 /**
@@ -67,6 +74,7 @@ export const buildRoute = {
     projectDetail: (id: string) => `/projects/${id}`,
     companyDetail: (id: string) => `/companies/${id}`,
     workerDetail: (id: string) => `/workforce/${id}`,
+    managerDetail: (id: string) => `/managers/${id}`,
 };
 
 /**

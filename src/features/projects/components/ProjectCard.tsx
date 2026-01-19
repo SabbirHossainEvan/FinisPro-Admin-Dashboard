@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Calendar, MoreHorizontal, Building2 } from 'lucide-react';
+import { Calendar, MoreHorizontal, Building2, Home, Layout } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Progress } from '@/shared/components/ui/Progress';
@@ -29,18 +29,53 @@ export function ProjectCard({
         return 'secondary';
     }
   };
+
+  const getProjectIcon = () => {
+    if (project.type === 'house') return <Home className="h-4 w-4 text-purple-600" />;
+    return <Layout className="h-4 w-4 text-blue-600" />;
+  };
+
+  const getConfigSummary = () => {
+    if (project.type === 'apartment_building') {
+      const unitCount = project.floors.reduce((acc, floor) => acc + floor.rooms.length, 0);
+      return `${project.floors.length} Floors • ${unitCount} Units`;
+    }
+    if (project.type === 'house') {
+      if (project.projectConfig?.houseType === 'sections') {
+        return `Sections: ${project.projectConfig.sections?.slice(0, 2).join(', ')}${(project.projectConfig.sections?.length || 0) > 2 ? '...' : ''}`;
+      }
+      return 'Whole House';
+    }
+    return '';
+  };
+
   return <Card className="group cursor-pointer transition-all hover:shadow-md hover:border-blue-200" onClick={() => navigate(`/projects/${project.id}`)}>
     <CardHeader className="flex flex-row items-start justify-between pb-4">
       <div className="space-y-1">
-        <Badge variant={getStatusColor(project.status)} className="mb-2">
-          {project.status.charAt(0).toUpperCase() + project.status.slice(1).replace('_', ' ')}
-        </Badge>
-        <h3 className="font-bold text-gray-900 group-hover:text-primary transition-colors">
+        <div className="flex items-center gap-2 mb-2">
+          <Badge variant={getStatusColor(project.status)}>
+            {project.status.charAt(0).toUpperCase() + project.status.slice(1).replace('_', ' ')}
+          </Badge>
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-[10px] font-bold text-gray-600 uppercase tracking-wide border border-gray-200">
+            {getProjectIcon()}
+            {project.type === 'house' ? 'House' : 'Apartment'}
+          </div>
+        </div>
+
+        <h3 className="font-bold text-gray-900 group-hover:text-primary transition-colors text-lg">
           {project.name}
         </h3>
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Building2 className="h-3 w-3" />
-          {project.companyName}
+
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <Building2 className="h-3 w-3" />
+            {project.companyName}
+          </div>
+          {getConfigSummary() && (
+            <div className="text-xs font-semibold text-gray-400">
+              {getConfigSummary()}
+            </div>
+          )}
         </div>
       </div>
       <Button variant="ghost" size="icon" className="-mr-2 -mt-2 text-gray-400">

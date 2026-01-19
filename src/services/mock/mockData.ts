@@ -15,7 +15,7 @@ import {
     Tenant,
     SubscriptionPlan,
     Invitation
-} from './types';
+} from '@/shared/types';
 
 // Admins
 export const mockAdmins: Admin[] = [
@@ -281,7 +281,11 @@ export const mockProjects: Project[] = [
         startDate: '2025-08-01',
         budget: 8500000,
         address: '100 Maple Rd, Mississauga, ON L5B 3C1',
-        floors: [],
+        floors: [
+            { id: 'f2-1', projectId: 'p2', number: 0, name: 'Full house', rooms: [], tasks: [] },
+            { id: 'f2-2', projectId: 'p2', number: 1, name: 'Main floor', rooms: [], tasks: [] },
+            { id: 'f2-3', projectId: 'p2', number: 2, name: 'Basement', rooms: [], tasks: [] }
+        ],
         progress: 30,
         team: [
             { name: 'David Chen', image: 'https://i.pravatar.cc/150?img=5' },
@@ -738,4 +742,19 @@ export const mockInvitations: Invitation[] = [
         expiresAt: '2026-01-15T00:00:00Z',
         createdAt: '2026-01-08T00:00:00Z'
     }
+];
+
+// Standard Tasks (Global Library)
+export const MOCK_LIBRARY = [
+    { id: '1', name: 'Install Drywall (8x4)', category: 'Drywall', description: 'Install standard 8x4 drywall sheet including screw patterns.', internalCost: 15.00 },
+    { id: '2', name: 'Mud & Tape - L1', category: 'Drywall', description: 'Level 1 finish for fire taping.', internalCost: 0.45 },
+    { id: '3', name: 'Paint Wall (Standard)', category: 'Painting', description: 'Prime and 2 coats of paint.', internalCost: 1.25 },
+    { id: '4', name: 'Install Pot Light', category: 'Electrical', description: 'Rough-in and trim out 4-inch LED pot light.', internalCost: 45.00 },
+    { id: '5', name: 'Install Hardwood', category: 'Flooring', description: 'Nail down hardwood installation per sq ft.', internalCost: 3.50 }
+];
+
+// Defined Tasks for a specific Mock Project (Project Scope)
+export const MOCK_PROJECT_SCOPE = [
+    { id: 'pt1', name: 'Electrical Rough-in', description: 'Main wiring and boxes', category: 'Electrical', pricingType: 'fixed', internalValue: 1200, estimatedHours: 15, assignedInstances: 12 },
+    { id: 'pt2', name: 'Premium Trim', description: 'Floor baseboards and window casing', category: 'Carpentry', pricingType: 'hourly', internalValue: 45, estimatedHours: 8, assignedInstances: 5 }
 ];

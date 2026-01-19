@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/shared/utils';
 import {
-  LayoutDashboard, Building2, Users, HardHat,
-  Settings, Moon, LogOut, UserCog,
-  Clock, DollarSign, MapPin, Receipt, MessageSquare, Building, FileBarChart, X
+  LayoutDashboard, Users, HardHat,
+  Settings, LogOut, UserCog,
+  Clock, DollarSign, MapPin, Receipt, MessageSquare, Building, FileBarChart, X, BookOpen, CheckCircle, Briefcase
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/Avatar';
 
@@ -11,17 +11,18 @@ const menuItems = [
   {
     section: 'MAIN MENU',
     items: [
-      { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
-      { icon: Building2, label: 'Projects', path: '/projects' },
+      { icon: LayoutDashboard, label: 'Dashboard', path: '/global-dashboard' },
       { icon: Users, label: 'Companies', path: '/companies' },
-      { icon: HardHat, label: 'Workforce', path: '/workforce' }
+      { icon: Briefcase, label: 'Projects', path: '/projects' },
+      { icon: CheckCircle, label: 'Approvals', path: '/approvals' }
     ]
   },
   {
     section: 'TEAM MANAGEMENT',
     items: [
       { icon: UserCog, label: 'Admins', path: '/admins' },
-      { icon: Users, label: 'Managers', path: '/managers' }
+      { icon: Users, label: 'Managers', path: '/managers' },
+      { icon: HardHat, label: 'Workforce', path: '/workforce' }
     ]
   },
   {
@@ -42,7 +43,8 @@ const menuItems = [
   {
     section: 'TOOLS',
     items: [
-      { icon: MessageSquare, label: 'Messages', path: '/chat' }
+      { icon: MessageSquare, label: 'Messages', path: '/chat' },
+      { icon: BookOpen, label: 'Task Library', path: '/task-library' }
     ]
   },
   {
@@ -113,16 +115,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <Settings className="h-5 w-5" />
             <span>Settings</span>
           </NavLink>
-
-          <div className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <Moon className="h-5 w-5" />
-              <span>Dark Mode</span>
-            </div>
-            <div className="h-5 w-9 rounded-full bg-gray-200 p-1">
-              <div className="h-3 w-3 rounded-full bg-white shadow-sm" />
-            </div>
-          </div>
         </div>
       </div>
     </div>

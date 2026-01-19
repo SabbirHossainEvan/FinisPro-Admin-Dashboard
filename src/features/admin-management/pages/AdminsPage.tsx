@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Search, Filter, Mail, Phone, Check, X, MoreVertical, Users } from 'lucide-react';
+import { Plus, Search, Mail, Phone, Check, X, MoreVertical, Users } from 'lucide-react';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -134,10 +134,6 @@ export function AdminsPage() {
                             { value: 'disabled', label: 'Disabled' }
                         ]}
                     />
-                    <Button variant="outline">
-                        <Filter className="w-4 h-4 mr-2" />
-                        More Filters
-                    </Button>
                 </div>
             </Card>
 
