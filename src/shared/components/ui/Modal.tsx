@@ -22,27 +22,39 @@ export function Modal({
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Focus trap and body scroll lock
+  // Body scroll lock
   useEffect(() => {
     if (!isOpen) return;
-
-    // Scroll lock
     const originalStyle = window.getComputedStyle(document.body).overflow;
     document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalStyle;
+    };
+  }, [isOpen]);
 
-    // Initial focus
-    const focusableElements = modalRef.current?.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    if (focusableElements && focusableElements.length > 0) {
-      (focusableElements[0] as HTMLElement).focus();
+  // Initial Focus - Only when opening
+  useEffect(() => {
+    if (isOpen) {
+      const focusableElements = modalRef.current?.querySelectorAll(
+        'button, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusableElements && focusableElements.length > 0) {
+        // Find the first non-close-button element if possible, or just the first one
+        const firstElement = Array.from(focusableElements).find(el => el.getAttribute('aria-label') !== 'Close') || focusableElements[0];
+        (firstElement as HTMLElement).focus();
+      }
     }
+  }, [isOpen]);
+
+  // Event Listeners & Focus Trap
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'Tab' && modalRef.current) {
         const elements = Array.from(modalRef.current.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         )) as HTMLElement[];
 
         if (elements.length === 0) return;
@@ -65,9 +77,7 @@ export function Modal({
     };
 
     document.addEventListener('keydown', handleKeyDown);
-
     return () => {
-      document.body.style.overflow = originalStyle;
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);

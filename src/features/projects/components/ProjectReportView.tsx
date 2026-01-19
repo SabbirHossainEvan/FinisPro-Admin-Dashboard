@@ -83,23 +83,27 @@ export function ProjectReportView({ project }: ProjectReportViewProps) {
             key: 'worker',
             header: 'Assigned Worker',
             sortable: true
-        },
-        {
+        }
+    ];
+
+    if (project.hasBudget) {
+        columns.push({
             key: 'value',
             header: 'Internal Value',
             sortable: true
-        },
-        {
-            key: 'status',
-            header: 'Status',
-            sortable: true,
-            render: (row) => (
-                <Badge variant={row.status === 'completed' ? 'success' : row.status === 'active' ? 'default' : 'secondary'}>
-                    {row.status}
-                </Badge>
-            )
-        }
-    ];
+        });
+    }
+
+    columns.push({
+        key: 'status',
+        header: 'Status',
+        sortable: true,
+        render: (row) => (
+            <Badge variant={row.status === 'completed' ? 'success' : row.status === 'active' ? 'default' : 'secondary'}>
+                {row.status}
+            </Badge>
+        )
+    });
 
     return (
         <div className="space-y-8 p-8 bg-white border rounded-3xl print:p-0 print:border-0 print:shadow-none">
@@ -119,13 +123,15 @@ export function ProjectReportView({ project }: ProjectReportViewProps) {
             </div>
 
             {/* Key Metrics Table */}
-            <div className="grid grid-cols-4 gap-4">
-                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <DollarSign className="h-3 w-3" /> Total Budget
-                    </p>
-                    <p className="text-xl font-bold text-gray-900">${project.budget.toLocaleString()}</p>
-                </div>
+            <div className={`grid gap-4 ${project.hasBudget ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                {project.hasBudget && (
+                    <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                            <DollarSign className="h-3 w-3" /> Total Budget
+                        </p>
+                        <p className="text-xl font-bold text-gray-900">${project.budget.toLocaleString()}</p>
+                    </div>
+                )}
                 <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
                         <CheckSquare className="h-3 w-3" /> Completion

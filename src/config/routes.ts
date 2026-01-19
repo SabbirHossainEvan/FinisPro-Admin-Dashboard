@@ -59,11 +59,10 @@ export const ROUTES = {
     // Settings
     SETTINGS: '/settings',
 
-    // Library
-    TASK_LIBRARY: '/task-library',
+    // Inventory
+    INVENTORY: '/inventory',
 
-    // Approvals
-    APPROVALS: '/approvals',
+    // Library
 } as const;
 
 /**

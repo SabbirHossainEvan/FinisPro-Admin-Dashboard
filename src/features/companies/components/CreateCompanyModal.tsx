@@ -3,7 +3,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { Select } from '@/shared/components/ui/Select';
-import { Plus, Trash2, Camera, Building2, Globe, Mail, Phone, MapPin } from 'lucide-react';
+import { Camera, Building2, Globe, Mail, Phone, MapPin } from 'lucide-react';
 import { Company } from '@/shared/types';
 
 interface CreateCompanyModalProps {
@@ -22,43 +22,21 @@ export function CreateCompanyModal({
     industry: '',
     description: '',
     website: '',
-    phones: [''],
-    emails: [''],
+    phone: '',
+    email: '',
     size: '',
     address: '',
     logo: ''
   });
 
-  const addField = (field: 'phones' | 'emails') => {
-    setFormData((prev: any) => ({
-      ...prev,
-      [field]: [...prev[field], '']
-    }));
-  };
-
-  const removeField = (field: 'phones' | 'emails', index: number) => {
-    if (formData[field].length <= 1) return;
-    setFormData((prev: any) => ({
-      ...prev,
-      [field]: (prev[field] as string[]).filter((_, i) => i !== index)
-    }));
-  };
-
-  const updateField = (field: 'phones' | 'emails', index: number, value: string) => {
-    const newList = [...formData[field]];
-    newList[index] = value;
-    setFormData(prev => ({ ...prev, [field]: newList }));
-  };
-
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     onCreateCompany({
       ...formData,
       contact: {
         name: 'Admin',
-        email: formData.emails[0] || '',
-        phone: formData.phones[0] || '',
-        emails: formData.emails,
-        phones: formData.phones
+        email: formData.email,
+        phone: formData.phone
       }
     } as any);
     // Reset form
@@ -67,8 +45,8 @@ export function CreateCompanyModal({
       industry: '',
       description: '',
       website: '',
-      phones: [''],
-      emails: [''],
+      phone: '',
+      email: '',
       size: '',
       address: '',
       logo: ''
@@ -78,7 +56,7 @@ export function CreateCompanyModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Add New Company" className="max-w-2xl">
-      <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {/* Logo & Basic Info */}
         <div className="flex gap-6 items-start">
           <div className="space-y-2">
@@ -104,7 +82,8 @@ export function CreateCompanyModal({
                 placeholder="e.g. Acme Construction"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="h-12 rounded-xl"
+                required
+                className="h-12 rounded-xl text-sm font-medium"
               />
             </div>
             <div className="space-y-2">
@@ -119,7 +98,7 @@ export function CreateCompanyModal({
                 ]}
                 value={formData.industry}
                 onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                className="h-12 rounded-xl"
+                className="h-12 rounded-xl text-sm font-medium"
               />
             </div>
           </div>
@@ -128,7 +107,7 @@ export function CreateCompanyModal({
         <div className="space-y-2">
           <label className="text-sm font-black text-[#1D4F6D] uppercase tracking-widest">Description</label>
           <textarea
-            className="flex min-h-[80px] w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-gray-400"
+            className="flex min-h-[80px] w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-gray-400"
             placeholder="Brief description of the company..."
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -144,7 +123,7 @@ export function CreateCompanyModal({
               placeholder="https://"
               value={formData.website}
               onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-              className="h-12 rounded-xl"
+              className="h-12 rounded-xl text-sm font-medium"
             />
           </div>
           <div className="space-y-2">
@@ -158,92 +137,37 @@ export function CreateCompanyModal({
               ]}
               value={formData.size}
               onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-              className="h-12 rounded-xl"
+              className="h-12 rounded-xl text-sm font-medium"
             />
           </div>
         </div>
 
-        {/* Dynamic Contact Info */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-gray-100">
-          {/* Multiple Phones */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-black text-[#1D4F6D] uppercase tracking-widest flex items-center gap-2">
-                <Phone className="h-4 w-4" /> Phone Numbers
-              </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => addField('phones')}
-                className="h-8 w-8 p-0 rounded-full hover:bg-blue-50 hover:text-blue-600"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="space-y-3">
-              {formData.phones.map((phone, index) => (
-                <div key={index} className="flex gap-2">
-                  <Input
-                    placeholder="+1 (555) 000-0000"
-                    value={phone}
-                    onChange={(e) => updateField('phones', index, e.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                  {formData.phones.length > 1 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeField('phones', index)}
-                      className="h-11 w-11 text-gray-300 hover:text-red-500 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
+        {/* Contact Info */}
+        <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+          <div className="space-y-2">
+            <label className="text-sm font-black text-[#1D4F6D] uppercase tracking-widest flex items-center gap-2">
+              <Phone className="h-4 w-4" /> Phone Number
+            </label>
+            <Input
+              placeholder="+1 (555) 000-0000"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              required
+              className="h-12 rounded-xl text-sm font-medium"
+            />
           </div>
-
-          {/* Multiple Emails */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-black text-[#1D4F6D] uppercase tracking-widest flex items-center gap-2">
-                <Mail className="h-4 w-4" /> Email Addresses
-              </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => addField('emails')}
-                className="h-8 w-8 p-0 rounded-full hover:bg-blue-50 hover:text-blue-600"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="space-y-3">
-              {formData.emails.map((email, index) => (
-                <div key={index} className="flex gap-2">
-                  <Input
-                    type="email"
-                    placeholder="contact@company.com"
-                    value={email}
-                    onChange={(e) => updateField('emails', index, e.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                  {formData.emails.length > 1 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeField('emails', index)}
-                      className="h-11 w-11 text-gray-300 hover:text-red-500 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
+          <div className="space-y-2">
+            <label className="text-sm font-black text-[#1D4F6D] uppercase tracking-widest flex items-center gap-2">
+              <Mail className="h-4 w-4" /> Email Address
+            </label>
+            <Input
+              type="email"
+              placeholder="contact@company.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
+              className="h-12 rounded-xl text-sm font-medium"
+            />
           </div>
         </div>
 
@@ -255,17 +179,20 @@ export function CreateCompanyModal({
             placeholder="123 Business St, City, State, Zip"
             value={formData.address}
             onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-            className="h-12 rounded-xl"
+            required
+            className="h-12 rounded-xl text-sm font-medium"
           />
         </div>
 
         <div className="flex justify-end gap-3 pt-4">
-          <Button variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose} className="h-11 px-6 rounded-xl font-bold">
             Cancel
           </Button>
-          <Button onClick={handleSubmit}>Create Company</Button>
+          <Button type="submit" className="h-11 px-8 rounded-xl bg-[#1D4F6D] hover:bg-[#153a50] text-white font-bold shadow-lg shadow-blue-900/10">
+            Create Company
+          </Button>
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }

@@ -11,6 +11,7 @@ import { ProjectDocuments } from '../components/ProjectDocuments';
 import { ProjectStructure } from '../components/ProjectStructure';
 import { ProjectApprovals } from '../components/ProjectApprovals';
 import { ProjectReportView } from '../components/ProjectReportView';
+import { FinancialAnalysisChart } from '../components/FinancialAnalysisChart';
 import { PublicLinkModal } from '@/shared/components/layout/PublicLinkModal';
 import { CreateProjectModal } from '../components/CreateProjectModal';
 
@@ -131,8 +132,10 @@ export function ProjectDetailPage() {
         {activeTab === 'overview' && (
           <div className="space-y-8">
             {/* Top Stats Row */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <StatCard title="Budget Used" value={65} trend={-2.4} icon={DollarSign} color="text-blue-600" bgGradient="bg-gradient-to-br from-blue-50/50 to-transparent" />
+            <div className={`grid grid-cols-1 gap-4 ${project.hasBudget ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {project.hasBudget && (
+                <StatCard title="Budget Used" value={65} trend={-2.4} icon={DollarSign} color="text-blue-600" bgGradient="bg-gradient-to-br from-blue-50/50 to-transparent" />
+              )}
               <StatCard title="Tasks Done" value={42} trend={12.5} icon={CheckSquare} color="text-green-600" bgGradient="bg-gradient-to-br from-green-50/50 to-transparent" />
               <StatCard title="Team Load" value={88} trend={5.2} icon={Users} color="text-primary" bgGradient="bg-gradient-to-br from-blue-50/50 to-transparent" />
             </div>
@@ -189,46 +192,19 @@ export function ProjectDetailPage() {
                 </div>
 
                 {/* 2. Financial Analysis (Graph) */}
-                <Card className="border-gray-100 shadow-sm rounded-2xl overflow-hidden">
-                  <CardHeader className="bg-gray-50/50 border-b border-gray-50 flex flex-row items-center justify-between">
-                    <CardTitle className="text-lg font-bold text-gray-900">Financial Analysis</CardTitle>
-                    <div className="flex items-center gap-2">
-                      <span className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 uppercase">
-                        <div className="w-2 h-2 rounded-full bg-blue-500"></div> Actual
-                      </span>
-                      <span className="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 uppercase">
-                        <div className="w-2 h-2 rounded-full bg-gray-200"></div> Budget
-                      </span>
+                {project.hasBudget ? (
+                  <FinancialAnalysisChart />
+                ) : (
+                  <Card className="border-dashed border-2 border-gray-100 bg-gray-50/30 p-8 flex flex-col items-center justify-center text-center">
+                    <div className="h-12 w-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 mb-4">
+                      <DollarSign className="h-6 w-6" />
                     </div>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="flex items-end justify-between h-[160px] gap-1 md:gap-2">
-                      {[65, 45, 78, 52, 90, 60, 40, 55, 70, 85, 48, 62].map((h, i) => (
-                        <div key={i} className="flex-1 flex flex-col justify-end group cursor-pointer relative">
-                          <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 shadow-xl">
-                            ${(h * 1500).toLocaleString()}
-                          </div>
-                          <div className="w-full bg-gray-100 rounded-t-sm relative mx-auto" style={{ height: `${h}%`, maxWidth: '24px' }}>
-                            <div className="absolute bottom-0 left-0 w-full bg-blue-500 rounded-t-sm transition-all group-hover:bg-blue-600" style={{ height: `${h}%` }}></div>
-                          </div>
-                          <span className="text-[9px] font-bold text-gray-400 text-center mt-2 uppercase truncate w-full block">
-                            {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-6 flex items-center justify-between pt-6 border-t border-gray-100">
-                      <div>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Budget</p>
-                        <p className="text-2xl font-black text-gray-900">$1,250,000</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Remaining</p>
-                        <p className="text-xl font-bold text-green-600">$437,500</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    <h4 className="text-sm font-bold text-gray-900 mb-1">No Budget Defined</h4>
+                    <p className="text-xs text-gray-500 max-w-[280px]">
+                      This project is operating without a linked budget. Financial analysis and tracking are disabled.
+                    </p>
+                  </Card>
+                )}
               </div>
 
               {/* Right Column: Detailed Info */}

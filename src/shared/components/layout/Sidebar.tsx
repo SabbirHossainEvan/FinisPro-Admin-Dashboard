@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils';
 import {
   LayoutDashboard, Users, HardHat,
   Settings, LogOut, UserCog,
-  Clock, DollarSign, MapPin, Receipt, MessageSquare, Building, FileBarChart, X, BookOpen, CheckCircle, Briefcase
+  Clock, DollarSign, MapPin, Receipt, MessageSquare, Building, FileBarChart, X, Briefcase, Package
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/Avatar';
 
@@ -11,10 +11,9 @@ const menuItems = [
   {
     section: 'MAIN MENU',
     items: [
-      { icon: LayoutDashboard, label: 'Dashboard', path: '/global-dashboard' },
+      { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
       { icon: Users, label: 'Companies', path: '/companies' },
-      { icon: Briefcase, label: 'Projects', path: '/projects' },
-      { icon: CheckCircle, label: 'Approvals', path: '/approvals' }
+      { icon: Briefcase, label: 'Projects', path: '/projects' }
     ]
   },
   {
@@ -43,8 +42,8 @@ const menuItems = [
   {
     section: 'TOOLS',
     items: [
-      { icon: MessageSquare, label: 'Messages', path: '/chat' },
-      { icon: BookOpen, label: 'Task Library', path: '/task-library' }
+      { icon: Package, label: 'Inventory', path: '/inventory' },
+      { icon: MessageSquare, label: 'Messages', path: '/chat' }
     ]
   },
   {

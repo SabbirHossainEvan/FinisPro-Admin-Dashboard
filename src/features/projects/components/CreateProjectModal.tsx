@@ -27,6 +27,7 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
     endDate: string;
     type: 'apartment_building' | 'house' | '';
     budget: string;
+    hasBudget: boolean;
     description: string;
     address: string;
     floorCount: string;
@@ -45,6 +46,7 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
     endDate: project?.endDate || '',
     type: project?.type || '',
     budget: project?.budget ? project?.budget.toString() : '',
+    hasBudget: project?.hasBudget !== undefined ? project.hasBudget : true,
     description: project?.description || '',
     address: project?.address || '',
     // Config fields (attempting to restore from existing structure would be complex, simplified for Edit to just show basic info unless we parse 'floors')
@@ -68,7 +70,8 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
         companyName: formData.companyName,
         startDate: formData.startDate,
         endDate: formData.endDate || undefined,
-        budget: parseFloat(formData.budget.replace(/[^0-9.]/g, '')) || 0,
+        budget: formData.hasBudget ? (parseFloat(formData.budget.replace(/[^0-9.]/g, '')) || 0) : 0,
+        hasBudget: formData.hasBudget,
         description: formData.description,
         address: formData.address,
         // We do NOT update floors/structure here to prevent data loss of existing tasks
@@ -161,7 +164,8 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
         houseType: formData.houseType,
         sections: formData.sections
       },
-      budget: parseFloat(formData.budget.replace(/[^0-9.]/g, '')) || 0,
+      budget: formData.hasBudget ? (parseFloat(formData.budget.replace(/[^0-9.]/g, '')) || 0) : 0,
+      hasBudget: formData.hasBudget,
       description: formData.description,
       address: formData.address,
       floors: floors,
@@ -182,6 +186,7 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
       endDate: '',
       type: '',
       budget: '',
+      hasBudget: true,
       description: '',
       address: '',
       floorCount: '',
@@ -192,11 +197,6 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
 
     onClose();
   };
-
-  const companyOptions = mockCompanies.map(c => ({
-    value: c.id,
-    label: c.name
-  }));
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={isEditMode ? "Edit Project Details" : "Create New Project"} maxWidth="2xl">
@@ -263,7 +263,24 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
           </div>
 
           <div className="space-y-4 border rounded-xl p-4 bg-gray-50 md:col-span-2">
-            <label className="text-sm font-bold text-gray-700 block mb-2">Project Configuration</label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-bold text-gray-700">Project Configuration</label>
+              <div className="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-gray-200 shadow-sm">
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Budget Tracking</span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
+                    checked={formData.hasBudget}
+                    onChange={(e) => setFormData({ ...formData, hasBudget: e.target.checked })}
+                  />
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1D4F6D]"></div>
+                </label>
+                <span className={`text-[10px] font-bold uppercase transition-colors ${formData.hasBudget ? 'text-[#1D4F6D]' : 'text-gray-400'}`}>
+                  {formData.hasBudget ? 'On' : 'Off'}
+                </span>
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -291,16 +308,24 @@ export function CreateProjectModal({ isOpen, onClose, onCreateProject, onEditPro
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1 block">Budget *</label>
-                <Input
-                  type="text"
-                  placeholder="$0.00"
-                  value={formData.budget}
-                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  required
-                  className="h-11 bg-white"
-                />
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-gray-500 mb-1 block">
+                  {formData.hasBudget ? 'Project Budget *' : 'Budget (Disabled)'}
+                </label>
+                {formData.hasBudget ? (
+                  <Input
+                    type="text"
+                    placeholder="$0.00"
+                    value={formData.budget}
+                    onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                    required
+                    className="h-11 bg-white animate-in zoom-in-95 duration-200"
+                  />
+                ) : (
+                  <div className="h-11 flex items-center px-4 bg-gray-100 rounded-xl text-[10px] text-gray-400 font-bold uppercase tracking-wider border border-dashed border-gray-300">
+                    Financial Analysis Hidden
+                  </div>
+                )}
               </div>
             </div>
 

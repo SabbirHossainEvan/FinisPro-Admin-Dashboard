@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Plus, Trash2, Home, Box, Layers, X, Edit2, User, Image as ImageIcon, ChevronRight, DollarSign, Calendar, AlertCircle, Hammer, CheckSquare } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -149,6 +149,10 @@ export function ProjectStructure({ projectType = 'apartment_building', initialFl
     const [isAddFloorModalOpen, setIsAddFloorModalOpen] = useState(false);
     const [isAddRoomModalOpen, setIsAddRoomModalOpen] = useState(false);
     const [isAssignTaskModalOpen, setIsAssignTaskModalOpen] = useState(false);
+
+    const closeAddFloorModal = useCallback(() => setIsAddFloorModalOpen(false), []);
+    const closeAddRoomModal = useCallback(() => setIsAddRoomModalOpen(false), []);
+    const closeAssignTaskModal = useCallback(() => setIsAssignTaskModalOpen(false), []);
 
     // Edit/Rename State
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -515,8 +519,11 @@ export function ProjectStructure({ projectType = 'apartment_building', initialFl
                                         ) : (
                                             <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
                                                 <p className="font-bold text-gray-400">No rooms assigned to {floor.name}</p>
-                                                <Button onClick={() => { setSelectedFloorId(floor.id); setIsAddRoomModalOpen(true); }} className="mt-3 bg-white border border-gray-200 shadow-sm hover:border-blue-300 hover:text-blue-600">
-                                                    + Create First Room
+                                                <Button
+                                                    onClick={() => { setSelectedFloorId(floor.id); setIsAddRoomModalOpen(true); }}
+                                                    className="mt-4 bg-white border-2 border-dashed border-gray-200 text-gray-700 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50 h-11 px-8 font-bold shadow-sm transition-all rounded-xl"
+                                                >
+                                                    <Plus className="h-4 w-4 mr-2" /> Create First Room
                                                 </Button>
                                             </div>
                                         )}
@@ -530,16 +537,16 @@ export function ProjectStructure({ projectType = 'apartment_building', initialFl
 
 
             {/* Modals with ISOLATED Forms */}
-            <Modal isOpen={isAddFloorModalOpen} onClose={() => setIsAddFloorModalOpen(false)} title={`Add New ${sectionLabel}`} maxWidth="sm">
-                <AddFloorForm onSave={handleCreateFloor} onCancel={() => setIsAddFloorModalOpen(false)} />
+            <Modal isOpen={isAddFloorModalOpen} onClose={closeAddFloorModal} title={`Add New ${sectionLabel}`} maxWidth="sm">
+                <AddFloorForm onSave={handleCreateFloor} onCancel={closeAddFloorModal} />
             </Modal>
-            <Modal isOpen={isAddRoomModalOpen} onClose={() => setIsAddRoomModalOpen(false)} title="Add Room" maxWidth="sm">
-                <AddRoomForm onSave={handleCreateRoom} onCancel={() => setIsAddRoomModalOpen(false)} />
+            <Modal isOpen={isAddRoomModalOpen} onClose={closeAddRoomModal} title="Add Room" maxWidth="sm">
+                <AddRoomForm onSave={handleCreateRoom} onCancel={closeAddRoomModal} />
             </Modal>
 
 
             {/* --- FULL ASSIGNMENT MODAL (Wizard-like) --- */}
-            <Modal isOpen={isAssignTaskModalOpen} onClose={() => setIsAssignTaskModalOpen(false)} title={editingTask ? `Edit Task: ${editingTask.name}` : `Assign Task to: ${targetAssignment?.name}`} maxWidth="2xl">
+            <Modal isOpen={isAssignTaskModalOpen} onClose={closeAssignTaskModal} title={editingTask ? `Edit Task: ${editingTask.name}` : `Assign Task to: ${targetAssignment?.name}`} maxWidth="2xl">
                 <div className="min-h-[400px] flex flex-col">
 
                     {/* Step 1: Select Task Definition (Skip if Editing) */}
@@ -709,7 +716,7 @@ export function ProjectStructure({ projectType = 'apartment_building', initialFl
                             </div>
 
                             <div className="pt-4 border-t border-gray-100 flex justify-end gap-3 mt-auto">
-                                <Button variant="outline" onClick={() => setIsAssignTaskModalOpen(false)} className="h-11">Cancel</Button>
+                                <Button variant="outline" onClick={closeAssignTaskModal} className="h-11">Cancel</Button>
                                 <Button onClick={handleFinalizeAssignment} className="bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-200 h-11 px-8 text-base font-bold">
                                     {editingTask ? 'Update Task' : 'Finalize Assignment'} <ChevronRight className="h-4 w-4 ml-1" />
                                 </Button>

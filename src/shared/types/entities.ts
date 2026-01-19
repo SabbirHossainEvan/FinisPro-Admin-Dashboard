@@ -54,8 +54,6 @@ export interface Company {
     name: string;
     email: string;
     phone: string;
-    emails?: string[];
-    phones?: string[];
   };
   address: string;
   publicLink?: {
@@ -92,6 +90,7 @@ export interface Project {
   tasks?: Task[]; // For "Whole House" tasks
   geofence?: Geofence;
   progress: number;
+  hasBudget: boolean;
   team?: {
     name: string;
     image: string;
@@ -289,10 +288,13 @@ export interface ChatConversation {
   id: string;
   type: 'individual' | 'group' | 'project';
   name: string;
-  participants: string[];
+  participants: string[]; // User IDs
   lastMessage?: ChatMessage;
   unreadCount: number;
+  status: 'active' | 'closed';
+  projectId?: string; // For type: 'project'
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ChatMessage {
@@ -300,6 +302,7 @@ export interface ChatMessage {
   conversationId: string;
   senderId: string;
   senderName: string;
+  senderRole: 'admin' | 'manager' | 'worker';
   content: string;
   attachments?: string[];
   timestamp: string;
@@ -357,4 +360,47 @@ export interface Notification {
   timestamp: string;
   read: boolean;
   link?: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  unitType: string;
+  quantity: number;
+  reorderThreshold: number;
+  status: 'in_stock' | 'low_stock' | 'out_of_stock';
+  category?: string;
+  lastUpdated: string;
+}
+
+export interface InventoryLog {
+  id: string;
+  itemId: string;
+  itemName: string;
+  quantityMoved: number;
+  type: 'usage' | 'restock' | 'adjustment';
+  projectId?: string;
+  projectName?: string;
+  taskId?: string;
+  taskName?: string;
+  handledBy: string;
+  handledByName: string;
+  timestamp: string;
+  notes?: string;
+}
+
+export interface DamageReport {
+  id: string;
+  itemId: string;
+  itemName: string;
+  quantity: number;
+  photoUrl?: string;
+  notes: string;
+  reportedBy: string;
+  reportedByName: string;
+  accountability: string; // Worker or Manager name
+  projectId?: string;
+  projectName?: string;
+  timestamp: string;
+  status: 'pending' | 'reviewed' | 'resolved';
 }

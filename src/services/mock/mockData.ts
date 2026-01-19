@@ -262,6 +262,7 @@ export const mockProjects: Project[] = [
             createdAt: '2025-06-10T00:00:00Z'
         },
         progress: 45,
+        hasBudget: true,
         team: [
             { name: 'Sarah Johnson', image: 'https://i.pravatar.cc/150?img=1' },
             { name: 'Mike Wilson', image: 'https://i.pravatar.cc/150?img=2' },
@@ -287,6 +288,7 @@ export const mockProjects: Project[] = [
             { id: 'f2-3', projectId: 'p2', number: 2, name: 'Basement', rooms: [], tasks: [] }
         ],
         progress: 30,
+        hasBudget: true,
         team: [
             { name: 'David Chen', image: 'https://i.pravatar.cc/150?img=5' },
             { name: 'Maria Rodriguez', image: 'https://i.pravatar.cc/150?img=6' }
@@ -307,6 +309,7 @@ export const mockProjects: Project[] = [
         address: '45 Oakwood Ave, Toronto, ON M6E 2V3',
         floors: [],
         progress: 60,
+        hasBudget: true,
         team: [
             { name: 'Sarah Johnson', image: 'https://i.pravatar.cc/150?img=1' },
             { name: 'Robert Brown', image: 'https://i.pravatar.cc/150?img=3' }
@@ -327,6 +330,7 @@ export const mockProjects: Project[] = [
         address: '300 Westside Dr, Vancouver, BC V5K 1B1',
         floors: [],
         progress: 100,
+        hasBudget: true,
         team: [
             { name: 'David Chen', image: 'https://i.pravatar.cc/150?img=5' }
         ],
@@ -346,6 +350,7 @@ export const mockProjects: Project[] = [
         address: '10 Harborfront Dr, Toronto, ON M5J 2Z1',
         floors: [],
         progress: 25,
+        hasBudget: true,
         team: [
             { name: 'Mike Wilson', image: 'https://i.pravatar.cc/150?img=2' },
             { name: 'Emily Davis', image: 'https://i.pravatar.cc/150?img=4' }
@@ -593,12 +598,15 @@ export const mockConversations: ChatConversation[] = [
             conversationId: 'conv1',
             senderId: 'w1',
             senderName: 'Carlos Martinez',
+            senderRole: 'worker',
             content: 'I\'ve completed the wiring in unit 201.',
             timestamp: '2026-01-08T15:30:00Z',
             read: false
         },
         unreadCount: 2,
-        createdAt: '2025-05-01T00:00:00Z'
+        status: 'active',
+        createdAt: '2025-05-01T00:00:00Z',
+        updatedAt: '2026-01-08T15:30:00Z'
     },
     {
         id: 'conv2',
@@ -610,12 +618,15 @@ export const mockConversations: ChatConversation[] = [
             conversationId: 'conv2',
             senderId: 'm1',
             senderName: 'Robert Brown',
+            senderRole: 'manager',
             content: 'Team meeting tomorrow at 9 AM',
             timestamp: '2026-01-08T16:00:00Z',
             read: true
         },
         unreadCount: 0,
-        createdAt: '2025-06-01T00:00:00Z'
+        status: 'active',
+        createdAt: '2025-06-01T00:00:00Z',
+        updatedAt: '2026-01-08T16:00:00Z'
     }
 ];
 

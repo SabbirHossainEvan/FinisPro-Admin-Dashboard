@@ -1,187 +1,173 @@
-import { useState } from 'react';
-import { Send, Paperclip, Search, Plus, Users } from 'lucide-react';
-import { Card } from '@/shared/components/ui/Card';
-import { Button } from '@/shared/components/ui/Button';
-import { Input } from '@/shared/components/ui/Input';
-import { Badge } from '@/shared/components/ui/Badge';
-import { mockConversations } from '@/services/mock/mockData';
-import { ChatConversation, ChatMessage } from '@/shared/types';
+import { useState, useMemo } from 'react';
+import { ChatSidebar } from '../components/ChatSidebar';
+import { ChatWindow } from '../components/ChatWindow';
+import { NewChatModal } from '../components/NewChatModal';
+import { mockChatConversations, mockChatMessages } from '@/services/mock/chatMockData';
+import { ChatConversation, ChatMessage } from '@/shared/types/entities';
+
+// Mocking Current User Context
+const CURRENT_USER = {
+    id: 'admin-1',
+    name: 'Fajar Kun',
+    role: 'admin' as const
+};
 
 export function ChatPage() {
-    const [conversations] = useState<ChatConversation[]>(mockConversations);
-    const [selectedConversation, setSelectedConversation] = useState<ChatConversation | null>(
-        conversations[0] || null
-    );
-    const [messageText, setMessageText] = useState('');
+    // State
+    const [conversations, setConversations] = useState<ChatConversation[]>(mockChatConversations);
+    const [messagesState, setMessagesState] = useState<Record<string, ChatMessage[]>>(mockChatMessages);
+    const [selectedId, setSelectedId] = useState<string | null>(conversations[0]?.id || null);
+    const [activeFilter, setActiveFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
 
-    const filteredConversations = conversations.filter(conv =>
-        conv.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    // Derived State
+    const filteredConversations = useMemo(() => {
+        return conversations.filter(conv => {
+            const matchesFilter = activeFilter === 'all' || conv.type === activeFilter;
+            const matchesSearch = conv.name.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesFilter && matchesSearch;
+        }).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    }, [conversations, activeFilter, searchQuery]);
 
-    const handleSendMessage = () => {
-        if (!messageText.trim()) return;
-        console.log('Sending message:', messageText);
-        setMessageText('');
+    const activeConversation = useMemo(() =>
+        conversations.find(c => c.id === selectedId),
+        [conversations, selectedId]);
+
+    const activeMessages = selectedId ? messagesState[selectedId] || [] : [];
+
+    // Handlers
+    const handleSendMessage = (content: string) => {
+        if (!selectedId) return;
+
+        const newMessage: ChatMessage = {
+            id: `msg-${Date.now()}`,
+            conversationId: selectedId,
+            senderId: CURRENT_USER.id,
+            senderName: CURRENT_USER.name,
+            senderRole: CURRENT_USER.role,
+            content,
+            timestamp: new Date().toISOString(),
+            read: true
+        };
+
+        // Update Messages
+        setMessagesState(prev => ({
+            ...prev,
+            [selectedId]: [...(prev[selectedId] || []), newMessage]
+        }));
+
+        // Update Conversation Last Message & unread counts
+        setConversations(prev => prev.map(conv =>
+            conv.id === selectedId ? {
+                ...conv,
+                lastMessage: newMessage,
+                updatedAt: newMessage.timestamp
+            } : conv
+        ));
+    };
+
+    const handleCloseChat = (id: string) => {
+        setConversations(prev => prev.map(conv =>
+            conv.id === id ? { ...conv, status: 'closed' } : conv
+        ));
+    };
+
+    const handleExport = (id: string) => {
+        const msgs = messagesState[id] || [];
+        const headers = ['Timestamp', 'Sender', 'Role', 'Content'];
+        const rows = msgs.map(m => [m.timestamp, m.senderName, m.senderRole, `"${m.content.replace(/"/g, '""')}"`]);
+        const csvContent = [headers, ...rows].map(e => e.join(",")).join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `chat_export_${id}_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const handleStartNewChat = (contact: any, type: 'individual' | 'group' | 'project') => {
+        // Check if individual chat already exists
+        const existing = conversations.find(c =>
+            c.type === 'individual' && c.participants.includes(contact.id)
+        );
+
+        if (existing) {
+            setSelectedId(existing.id);
+            return;
+        }
+
+        const newConv: ChatConversation = {
+            id: `conv-${Date.now()}`,
+            type,
+            name: type === 'individual' ? `${contact.name} (${contact.role})` : `New ${type}`,
+            participants: [CURRENT_USER.id, contact.id],
+            unreadCount: 0,
+            status: 'active',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        setConversations(prev => [newConv, ...prev]);
+        setSelectedId(newConv.id);
     };
 
     return (
-        <div className="h-[calc(100vh-120px)]">
-            <div className="grid grid-cols-12 gap-6 h-full">
-                {/* Conversations List */}
-                <div className="col-span-4">
-                    <Card className="h-full flex flex-col">
-                        <div className="p-4 border-b">
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-xl font-bold">Messages</h2>
-                                <Button size="sm">
-                                    <Plus className="w-4 h-4 mr-2" />
-                                    New Chat
-                                </Button>
-                            </div>
-                            <Input
-                                placeholder="Search conversations..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                startIcon={<Search className="w-4 h-4" />}
-                            />
-                        </div>
-                        <div className="flex-1 overflow-y-auto">
-                            {filteredConversations.map(conversation => (
-                                <div
-                                    key={conversation.id}
-                                    onClick={() => setSelectedConversation(conversation)}
-                                    className={`p-4 border-b cursor-pointer hover:bg-gray-50 transition-colors ${selectedConversation?.id === conversation.id ? 'bg-blue-50' : ''
-                                        }`}
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-semibold">
-                                            {conversation.type === 'individual' ? (
-                                                conversation.name.split(' ').map(n => n[0]).join('')
-                                            ) : (
-                                                <Users className="w-6 h-6" />
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between mb-1">
-                                                <span className="font-semibold truncate">{conversation.name}</span>
-                                                {conversation.unreadCount > 0 && (
-                                                    <Badge className="bg-blue-600 text-white ml-2">
-                                                        {conversation.unreadCount}
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                            {conversation.lastMessage && (
-                                                <>
-                                                    <p className="text-sm text-gray-600 truncate">
-                                                        {conversation.lastMessage.content}
-                                                    </p>
-                                                    <span className="text-xs text-gray-500">
-                                                        {new Date(conversation.lastMessage.timestamp).toLocaleString()}
-                                                    </span>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </Card>
-                </div>
-
-                {/* Chat Window */}
-                <div className="col-span-8">
-                    <Card className="h-full flex flex-col">
-                        {selectedConversation ? (
-                            <>
-                                {/* Chat Header */}
-                                <div className="p-4 border-b flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-semibold">
-                                            {selectedConversation.type === 'individual' ? (
-                                                selectedConversation.name.split(' ').map(n => n[0]).join('')
-                                            ) : (
-                                                <Users className="w-5 h-5" />
-                                            )}
-                                        </div>
-                                        <div>
-                                            <h3 className="font-semibold">{selectedConversation.name}</h3>
-                                            <p className="text-sm text-gray-500">
-                                                {selectedConversation.type === 'individual' ? 'Online' : `${selectedConversation.participants.length} members`}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <Button variant="outline" size="sm">View Info</Button>
-                                </div>
-
-                                {/* Messages */}
-                                <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                                    {/* Sample messages */}
-                                    {[
-                                        {
-                                            sender: selectedConversation.name,
-                                            content: selectedConversation.lastMessage?.content || 'Hello!',
-                                            timestamp: selectedConversation.lastMessage?.timestamp || new Date().toISOString(),
-                                            isMe: false
-                                        },
-                                        {
-                                            sender: 'You',
-                                            content: 'Thanks for the update!',
-                                            timestamp: new Date().toISOString(),
-                                            isMe: true
-                                        }
-                                    ].map((message, index) => (
-                                        <div
-                                            key={index}
-                                            className={`flex ${message.isMe ? 'justify-end' : 'justify-start'}`}
-                                        >
-                                            <div className={`max-w-xs lg:max-w-md ${message.isMe ? 'order-2' : 'order-1'}`}>
-                                                <div
-                                                    className={`rounded-lg p-3 ${message.isMe
-                                                        ? 'bg-blue-600 text-white'
-                                                        : 'bg-gray-100 text-gray-900'
-                                                        }`}
-                                                >
-                                                    <p>{message.content}</p>
-                                                </div>
-                                                <span className="text-xs text-gray-500 mt-1 block">
-                                                    {new Date(message.timestamp).toLocaleTimeString()}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Message Input */}
-                                <div className="p-4 border-t">
-                                    <div className="flex gap-2">
-                                        <Button variant="ghost" size="sm">
-                                            <Paperclip className="w-5 h-5" />
-                                        </Button>
-                                        <Input
-                                            placeholder="Type a message..."
-                                            value={messageText}
-                                            onChange={(e) => setMessageText(e.target.value)}
-                                            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                                            className="flex-1"
-                                        />
-                                        <Button onClick={handleSendMessage}>
-                                            <Send className="w-5 h-5" />
-                                        </Button>
-                                    </div>
-                                </div>
-                            </>
-                        ) : (
-                            <div className="flex-1 flex items-center justify-center text-gray-500">
-                                <div className="text-center">
-                                    <Users className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                                    <p>Select a conversation to start messaging</p>
-                                </div>
-                            </div>
-                        )}
-                    </Card>
-                </div>
+        <div className="h-[calc(100vh-140px)] flex gap-6">
+            <div className="w-[380px] h-full">
+                <ChatSidebar
+                    conversations={filteredConversations}
+                    selectedId={selectedId}
+                    onSelect={(c) => setSelectedId(c.id)}
+                    activeFilter={activeFilter}
+                    onFilterChange={setActiveFilter}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onNewChat={() => setIsNewChatModalOpen(true)}
+                />
             </div>
+
+            <div className="flex-1 h-full">
+                {activeConversation ? (
+                    <ChatWindow
+                        conversation={activeConversation}
+                        messages={activeMessages}
+                        onSendMessage={handleSendMessage}
+                        onCloseChat={handleCloseChat}
+                        onExport={handleExport}
+                        currentUserId={CURRENT_USER.id}
+                        currentUserRole={CURRENT_USER.role}
+                    />
+                ) : (
+                    <div className="h-full bg-white border border-gray-100 rounded-[24px] flex items-center justify-center text-gray-400 font-bold p-12 text-center">
+                        <div>
+                            <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-gray-100">
+                                <MessageSquareIcon className="w-8 h-8 text-gray-200" />
+                            </div>
+                            <p>Select a message to start<br />the conversation.</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <NewChatModal
+                isOpen={isNewChatModalOpen}
+                onClose={() => setIsNewChatModalOpen(false)}
+                onStartChat={handleStartNewChat}
+                currentUserRole={CURRENT_USER.role}
+            />
         </div>
+    );
+}
+
+function MessageSquareIcon({ className }: { className?: string }) {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
     );
 }
