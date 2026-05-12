@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 
@@ -9,7 +10,19 @@ interface DashboardLayoutProps {
 export function DashboardLayout({
   children
 }: DashboardLayoutProps) {
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const isAuthRoute = [
+    '/sign-in',
+    '/sign-up',
+    '/forgot-password',
+    '/verify-otp',
+    '/reset-password'
+  ].includes(location.pathname);
+
+  if (isAuthRoute) {
+    return <div className="min-h-screen bg-[#F4F7FA] font-sans">{children}</div>;
+  }
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] font-sans relative">

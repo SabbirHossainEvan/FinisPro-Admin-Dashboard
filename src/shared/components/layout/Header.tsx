@@ -8,6 +8,8 @@ import { SearchOverlay } from './SearchOverlay';
 import { Dropdown } from '@/shared/components/ui/Dropdown';
 import { Notification } from '@/shared/types';
 import { cn } from '@/shared/utils';
+import { ROUTES } from '@/config/routes';
+import { signOutSession } from '@/features/auth/utils/session';
 
 const mockNotifications: Notification[] = [
   { id: '1', title: 'New Project Created', message: 'Skyline Tower project has been initialized.', type: 'info', timestamp: '2m ago', read: false },
@@ -72,7 +74,10 @@ export function Header({ onMenuToggle }: HeaderProps) {
     {
       label: 'Logout',
       icon: LogOut,
-      onClick: () => console.log('Logout clicked'),
+      onClick: () => {
+        signOutSession();
+        navigate(ROUTES.SIGN_IN);
+      },
       variant: 'destructive' as const
     },
   ];

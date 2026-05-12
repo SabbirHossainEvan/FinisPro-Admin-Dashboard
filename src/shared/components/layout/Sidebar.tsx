@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { cn } from '@/shared/utils';
 import {
   LayoutDashboard, Users, HardHat,
@@ -6,6 +6,8 @@ import {
   Clock, DollarSign, MapPin, Receipt, MessageSquare, Building, FileBarChart, X, Briefcase, Package
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/Avatar';
+import { ROUTES } from '@/config/routes';
+import { signOutSession } from '@/features/auth/utils/session';
 
 const menuItems = [
   {
@@ -60,6 +62,13 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    signOutSession();
+    navigate(ROUTES.SIGN_IN);
+  };
+
   return <aside className={cn(
     "fixed left-0 top-0 z-40 h-screen w-[280px] border-r border-gray-100 bg-white text-gray-600 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 shadow-xl lg:shadow-none",
     isOpen ? "translate-x-0" : "-translate-x-full invisible lg:visible"
@@ -131,7 +140,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </p>
           <p className="truncate text-xs text-gray-500">fajar@finis.com</p>
         </div>
-        <button className="text-gray-400 hover:text-gray-600">
+        <button className="text-gray-400 hover:text-gray-600" onClick={handleLogout}>
           <LogOut className="h-5 w-5" />
         </button>
       </div>

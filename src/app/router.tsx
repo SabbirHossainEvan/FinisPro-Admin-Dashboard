@@ -6,11 +6,17 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/config/routes';
+import { isAuthenticated } from '@/features/auth/utils/session';
 
 // Lazy load feature pages for code splitting
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage').then(m => ({ default: m.SuperAdminDashboard })));
+const SignInPage = lazy(() => import('@/features/auth/pages/SignInPage').then(m => ({ default: m.SignInPage })));
+const SignUpPage = lazy(() => import('@/features/auth/pages/SignUpPage').then(m => ({ default: m.SignUpPage })));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const OtpVerificationPage = lazy(() => import('@/features/auth/pages/OtpVerificationPage').then(m => ({ default: m.OtpVerificationPage })));
+const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const ProjectsPage = lazy(() => import('@/features/projects/pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const ProjectDetailPage = lazy(() => import('@/features/projects/pages/ProjectDetailPage').then(m => ({ default: m.ProjectDetailPage })));
 const CompaniesPage = lazy(() => import('@/features/companies/pages/CompaniesPage').then(m => ({ default: m.CompaniesPage })));
@@ -50,6 +56,24 @@ function LoadingFallback() {
     );
 }
 
+function ProtectedRoute({ children }: { children: JSX.Element }) {
+    const location = useLocation();
+
+    if (!isAuthenticated()) {
+        return <Navigate to={ROUTES.SIGN_IN} replace state={{ from: location.pathname }} />;
+    }
+
+    return children;
+}
+
+function GuestRoute({ children }: { children: JSX.Element }) {
+    if (isAuthenticated()) {
+        return <Navigate to={ROUTES.HOME} replace />;
+    }
+
+    return children;
+}
+
 /**
  * Application Routes
  */
@@ -58,59 +82,66 @@ export function AppRouter() {
         <Suspense fallback={<LoadingFallback />}>
             <Routes>
                 {/* Entry Point */}
-                <Route path="/" element={<DashboardPage />} />
+                <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+
+                {/* Auth */}
+                <Route path={ROUTES.SIGN_IN} element={<GuestRoute><SignInPage /></GuestRoute>} />
+                <Route path={ROUTES.SIGN_UP} element={<GuestRoute><SignUpPage /></GuestRoute>} />
+                <Route path={ROUTES.FORGOT_PASSWORD} element={<GuestRoute><ForgotPasswordPage /></GuestRoute>} />
+                <Route path={ROUTES.OTP_VERIFICATION} element={<GuestRoute><OtpVerificationPage /></GuestRoute>} />
+                <Route path={ROUTES.RESET_PASSWORD} element={<GuestRoute><ResetPasswordPage /></GuestRoute>} />
 
                 {/* Global Dashboard Alias */}
-                <Route path="/global-dashboard" element={<DashboardPage />} />
+                <Route path="/global-dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
 
                 {/* Admin Management */}
-                <Route path={ROUTES.ADMINS} element={<AdminsPage />} />
-                <Route path={ROUTES.ADMIN_DETAIL} element={<AdminDetailPage />} />
-                <Route path={ROUTES.MANAGERS} element={<ManagersPage />} />
-                <Route path={ROUTES.MANAGER_DETAIL} element={<ManagerDetailPage />} />
+                <Route path={ROUTES.ADMINS} element={<ProtectedRoute><AdminsPage /></ProtectedRoute>} />
+                <Route path={ROUTES.ADMIN_DETAIL} element={<ProtectedRoute><AdminDetailPage /></ProtectedRoute>} />
+                <Route path={ROUTES.MANAGERS} element={<ProtectedRoute><ManagersPage /></ProtectedRoute>} />
+                <Route path={ROUTES.MANAGER_DETAIL} element={<ProtectedRoute><ManagerDetailPage /></ProtectedRoute>} />
 
                 {/* Projects */}
-                <Route path={ROUTES.PROJECTS} element={<ProjectsPage />} />
-                <Route path={ROUTES.PROJECT_DETAIL} element={<ProjectDetailPage />} />
+                <Route path={ROUTES.PROJECTS} element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
+                <Route path={ROUTES.PROJECT_DETAIL} element={<ProtectedRoute><ProjectDetailPage /></ProtectedRoute>} />
 
                 {/* Companies */}
-                <Route path={ROUTES.COMPANIES} element={<CompaniesPage />} />
-                <Route path={ROUTES.COMPANY_DETAIL} element={<CompanyDetailPage />} />
+                <Route path={ROUTES.COMPANIES} element={<ProtectedRoute><CompaniesPage /></ProtectedRoute>} />
+                <Route path={ROUTES.COMPANY_DETAIL} element={<ProtectedRoute><CompanyDetailPage /></ProtectedRoute>} />
 
                 {/* Workforce */}
-                <Route path={ROUTES.WORKFORCE} element={<WorkforcePage />} />
-                <Route path={ROUTES.WORKER_DETAIL} element={<WorkerDetailPage />} />
+                <Route path={ROUTES.WORKFORCE} element={<ProtectedRoute><WorkforcePage /></ProtectedRoute>} />
+                <Route path={ROUTES.WORKER_DETAIL} element={<ProtectedRoute><WorkerDetailPage /></ProtectedRoute>} />
 
                 {/* Time Tracking */}
-                <Route path={ROUTES.TIME_TRACKING} element={<TimeTrackingPage />} />
-                <Route path={ROUTES.ATTENDANCE} element={<AttendancePage />} />
-                <Route path={ROUTES.TIME_ADJUSTMENTS} element={<TimeAdjustmentRequestsPage />} />
+                <Route path={ROUTES.TIME_TRACKING} element={<ProtectedRoute><TimeTrackingPage /></ProtectedRoute>} />
+                <Route path={ROUTES.ATTENDANCE} element={<ProtectedRoute><AttendancePage /></ProtectedRoute>} />
+                <Route path={ROUTES.TIME_ADJUSTMENTS} element={<ProtectedRoute><TimeAdjustmentRequestsPage /></ProtectedRoute>} />
 
                 {/* Payroll */}
-                <Route path={ROUTES.PAYROLL} element={<PayrollPage />} />
-                <Route path={ROUTES.PAYROLL_CONFIG} element={<PayrollConfigurationPage />} />
+                <Route path={ROUTES.PAYROLL} element={<ProtectedRoute><PayrollPage /></ProtectedRoute>} />
+                <Route path={ROUTES.PAYROLL_CONFIG} element={<ProtectedRoute><PayrollConfigurationPage /></ProtectedRoute>} />
 
                 {/* Geofencing */}
-                <Route path={ROUTES.GEOFENCING} element={<GeofencingPage />} />
+                <Route path={ROUTES.GEOFENCING} element={<ProtectedRoute><GeofencingPage /></ProtectedRoute>} />
 
                 {/* Expenses */}
-                <Route path={ROUTES.EXPENSES} element={<ExpensesPage />} />
+                <Route path={ROUTES.EXPENSES} element={<ProtectedRoute><ExpensesPage /></ProtectedRoute>} />
 
                 {/* Reports */}
-                <Route path={ROUTES.REPORTS} element={<ReportsPage />} />
+                <Route path={ROUTES.REPORTS} element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
 
                 {/* Communication */}
-                <Route path={ROUTES.CHAT} element={<ChatPage />} />
+                <Route path={ROUTES.CHAT} element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
 
                 {/* Inventory */}
-                <Route path={ROUTES.INVENTORY} element={<InventoryPage />} />
+                <Route path={ROUTES.INVENTORY} element={<ProtectedRoute><InventoryPage /></ProtectedRoute>} />
 
                 {/* Tenant Management */}
-                <Route path={ROUTES.TENANTS} element={<TenantsPage />} />
-                <Route path={ROUTES.SUBSCRIPTION_PLANS} element={<SubscriptionPlansPage />} />
+                <Route path={ROUTES.TENANTS} element={<ProtectedRoute><TenantsPage /></ProtectedRoute>} />
+                <Route path={ROUTES.SUBSCRIPTION_PLANS} element={<ProtectedRoute><SubscriptionPlansPage /></ProtectedRoute>} />
 
                 {/* Settings */}
-                <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
+                <Route path={ROUTES.SETTINGS} element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
 
                 {/* 404 - Must be last */}
                 <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />

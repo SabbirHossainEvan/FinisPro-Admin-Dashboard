@@ -10,6 +10,13 @@ export const ROUTES = {
     HOME: '/',
     NOT_FOUND: '*',
 
+    // Auth
+    SIGN_IN: '/sign-in',
+    SIGN_UP: '/sign-up',
+    FORGOT_PASSWORD: '/forgot-password',
+    OTP_VERIFICATION: '/verify-otp',
+    RESET_PASSWORD: '/reset-password',
+
     // Dashboard
     DASHBOARD: '/',
 
