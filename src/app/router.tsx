@@ -8,7 +8,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/config/routes';
-import { isAuthenticated } from '@/features/auth/utils/session';
+import { useAppSelector } from '@/store/hooks';
 
 // Lazy load feature pages for code splitting
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage').then(m => ({ default: m.SuperAdminDashboard })));
@@ -58,8 +58,9 @@ function LoadingFallback() {
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
     const location = useLocation();
+    const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
         return <Navigate to={ROUTES.SIGN_IN} replace state={{ from: location.pathname }} />;
     }
 
@@ -67,7 +68,9 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
 }
 
 function GuestRoute({ children }: { children: JSX.Element }) {
-    if (isAuthenticated()) {
+    const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+
+    if (isAuthenticated) {
         return <Navigate to={ROUTES.HOME} replace />;
     }
 

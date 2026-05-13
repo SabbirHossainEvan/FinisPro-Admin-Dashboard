@@ -5,10 +5,12 @@ import { AuthShell } from '../components/AuthShell';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { ROUTES } from '@/config/routes';
-import { signInSession } from '../utils/session';
+import { useAppDispatch } from '@/store/hooks';
+import { signIn } from '@/store/slices/authSlice';
 
 export function SignInPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     email: '',
@@ -18,7 +20,7 @@ export function SignInPage() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    signInSession();
+    dispatch(signIn({ email: form.email }));
     navigate(ROUTES.HOME);
   };
 

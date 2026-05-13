@@ -9,7 +9,8 @@ import { Dropdown } from '@/shared/components/ui/Dropdown';
 import { Notification } from '@/shared/types';
 import { cn } from '@/shared/utils';
 import { ROUTES } from '@/config/routes';
-import { signOutSession } from '@/features/auth/utils/session';
+import { useAppDispatch } from '@/store/hooks';
+import { signOut } from '@/store/slices/authSlice';
 
 const mockNotifications: Notification[] = [
   { id: '1', title: 'New Project Created', message: 'Skyline Tower project has been initialized.', type: 'info', timestamp: '2m ago', read: false },
@@ -31,6 +32,7 @@ interface HeaderProps {
 
 export function Header({ onMenuToggle }: HeaderProps) {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,7 +77,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
       label: 'Logout',
       icon: LogOut,
       onClick: () => {
-        signOutSession();
+        dispatch(signOut());
         navigate(ROUTES.SIGN_IN);
       },
       variant: 'destructive' as const

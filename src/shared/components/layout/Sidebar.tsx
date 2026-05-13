@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/Avatar';
 import { ROUTES } from '@/config/routes';
-import { signOutSession } from '@/features/auth/utils/session';
+import { useAppDispatch } from '@/store/hooks';
+import { signOut } from '@/store/slices/authSlice';
 
 const menuItems = [
   {
@@ -63,9 +64,10 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   const handleLogout = () => {
-    signOutSession();
+    dispatch(signOut());
     navigate(ROUTES.SIGN_IN);
   };
 
